@@ -17,6 +17,18 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Serverless: make sure the DB is connected before any route runs (no-op when already connected)
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 // Public
